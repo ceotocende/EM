@@ -1,0 +1,29 @@
+{
+  "name": "EffectiveMobileTZ",
+  "version": "1.0.0",
+  "description": "task from Effective Mobile",
+  "main": "index.js",
+  "author": "vexify",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "build": "tsc && node dist/index.js"
+  },
+  "dependencies": {
+    "@types/bcryptjs": "^3.0.0",
+    "@types/express": "^5.0.3",
+    "@types/express-validator": "^3.0.2",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/sequelize": "^6.12.0",
+    "bcryptjs": "^3.0.2",
+    "express": "^5.1.0",
+    "express-validator": "^7.2.1",
+    "jsonwebtoken": "^9.0.2",
+    "sequelize": "^6.37.7",
+    "sqlite3": "^5.1.7",
+    "typescript": "^5.9.3"
+  },
+  "devDependencies": {
+    "@types/node": "^24.7.2"
+  }
+}

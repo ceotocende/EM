@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Система управления пользователями</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 1000px;
+            overflow: hidden;
+        }
+
+        .header {
+            background: #4a5568;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .user-info {
+            background: #2d3748;
+            color: white;
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .content {
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #e2e8f0;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            border-bottom: 3px solid #667eea;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .tab.user-only {
+            display: block;
+        }
+
+        .tab.admin-only {
+            display: none;
+        }
+
+        .form-container {
+            display: none;
+        }
+
+        .form-container.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #4a5568;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #e2e8f0;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border 0.3s;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #5a6fd8;
+        }
+
+        button.danger {
+            background: #e53e3e;
+        }
+
+        button.danger:hover {
+            background: #c53030;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 5px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .message.success {
+            background: #c6f6d5;
+            color: #22543d;
+            border: 1px solid #9ae6b4;
+            display: block;
+        }
+
+        .message.error {
+            background: #fed7d7;
+            color: #742a2a;
+            border: 1px solid #feb2b2;
+            display: block;
+        }
+
+        .users-section,
+        .profile-section {
+            margin-top: 30px;
+        }
+
+        .users-list,
+        .profile-info {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #e2e8f0;
+            border-radius: 5px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .user-item,
+        .profile-item {
+            padding: 10px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .user-item:last-child,
+        .profile-item:last-child {
+            border-bottom: none;
+        }
+
+        .user-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .flex-row {
+            display: flex;
+            gap: 15px;
+        }
+
+        .flex-row .form-group {
+            flex: 1;
+        }
+
+        .user-details {
+            background: #f7fafc;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .user-details.active {
+            display: block;
+        }
+
+        .detail-item {
+            margin-bottom: 10px;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        .profile-card {
+            background: #f7fafc;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .profile-actions {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .logout-btn {
+            background: #e53e3e;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .blocked-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .blocked-message {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            max-width: 500px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .self-block-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: #fff5f5;
+            border: 1px solid #fed7d7;
+            border-radius: 5px;
+        }
+
+        .self-block-warning {
+            background-color: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+        }
+
+        .self-block-btn {
+            background-color: #e53e3e;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        .self-block-btn:hover {
+            background-color: #c53030;
+        }
+
+        .self-block-btn:disabled {
+            background-color: #a0aec0;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Система управления пользователями</h1>
+        </div>
+        <div class="user-info" id="user-info" style="display: none;">
+            <span id="user-email"></span>
+            <span id="user-role"></span>
+            <button class="logout-btn" id="logout-btn">Выйти</button>
+        </div>
+        <div class="content">
+            <div class="tabs">
+                <div class="tab user-only active" data-tab="login">Вход</div>
+                <div class="tab user-only" data-tab="register">Регистрация</div>
+                <div class="tab" data-tab="profile" style="display: none;">Мой профиль</div>
+                <div class="tab admin-only" data-tab="users">Пользователи (админ)</div>
+                <div class="tab admin-only" data-tab="search">Поиск пользователя</div>
+            </div>
+
+            <div id="login-form" class="form-container active">
+                <h2>Вход в систему</h2>
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="login-email">Email:</label>
+                        <input type="email" id="login-email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">Пароль:</label>
+                        <input type="password" id="login-password" required>
+                    </div>
+                    <button type="submit">Войти</button>
+                </form>
+                <div id="login-message" class="message"></div>
+            </div>
+
+            <div id="register-form" class="form-container">
+                <h2>Регистрация</h2>
+                <form id="registerForm">
+                    <div class="form-group">
+                        <label for="register-email">Email:</label>
+                        <input type="email" id="register-email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="register-password">Пароль (минимум 6 символов):</label>
+                        <input type="password" id="register-password" required minlength="6">
+                    </div>
+                    <button type="submit">Зарегистрироваться</button>
+                </form>
+                <div id="register-message" class="message"></div>
+            </div>
+
+            <div id="profile-section" class="form-container">
+                <h2>Мой профиль</h2>
+                <div id="profile-message" class="message"></div>
+                <div id="profile-card" class="profile-card">
+                    <p>Для просмотра профиля необходимо войти в систему.</p>
+                </div>
+
+                <div id="self-block-section" class="self-block-section" style="display: none;">
+                    <h3>Блокировка аккаунта</h3>
+                    <div class="self-block-warning">
+                        <strong>Внимание!</strong> После блокировки аккаунта вы не сможете войти в систему
+                        до тех пор, пока администратор не разблокирует ваш аккаунт. Это действие нельзя отменить
+                        самостоятельно.
+                    </div>
+                    <button id="self-block-btn" class="self-block-btn">
+                        Заблокировать мой аккаунт
+                    </button>
+                </div>
+            </div>
+
+            <div id="users-section" class="form-container">
+                <h2>Управление пользователями</h2>
+                <button id="get-users-btn">Получить список пользователей</button>
+                <div id="users-message" class="message"></div>
+                <div id="users-list" class="users-list"></div>
+            </div>
+
+            <div id="search-section" class="form-container">
+                <h2>Поиск пользователя по ID</h2>
+                <div class="flex-row">
+                    <div class="form-group">
+                        <label for="user-id">ID пользователя:</label>
+                        <input type="number" id="user-id" min="1">
+                    </div>
+                    <div class="form-group" style="display: flex; align-items: flex-end;">
+                        <button id="search-user-btn">Найти пользователя</button>
+                    </div>
+                </div>
+                <div id="search-message" class="message"></div>
+                <div id="user-details" class="user-details"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="blocked-overlay" class="blocked-overlay" style="display: none;">
+        <div class="blocked-message">
+            <h2>Аккаунт заблокирован</h2>
+            <p>Ваш аккаунт был заблокирован администратором.</p>
+            <p>Для получения дополнительной информации обратитесь к администратору системы.</p>
+            <button id="close-blocked-message" style="margin-top: 20px;">Закрыть</button>
+        </div>
+    </div>
+
+    <script>
+        const tabs = document.querySelectorAll('.tab');
+        const forms = document.querySelectorAll('.form-container');
+        const loginForm = document.getElementById('loginForm');
+        const registerForm = document.getElementById('registerForm');
+        const getUsersBtn = document.getElementById('get-users-btn');
+        const searchUserBtn = document.getElementById('search-user-btn');
+        const loginMessage = document.getElementById('login-message');
+        const registerMessage = document.getElementById('register-message');
+        const usersMessage = document.getElementById('users-message');
+        const searchMessage = document.getElementById('search-message');
+        const profileMessage = document.getElementById('profile-message');
+        const usersList = document.getElementById('users-list');
+        const userDetails = document.getElementById('user-details');
+        const profileCard = document.getElementById('profile-card');
+        const userInfo = document.getElementById('user-info');
+        const userEmail = document.getElementById('user-email');
+        const userRole = document.getElementById('user-role');
+        const logoutBtn = document.getElementById('logout-btn');
+        const blockedOverlay = document.getElementById('blocked-overlay');
+        const closeBlockedMessage = document.getElementById('close-blocked-message');
+
+        const selfBlockSection = document.getElementById('self-block-section');
+        const selfBlockBtn = document.getElementById('self-block-btn');
+
+        let authToken = localStorage.getItem('authToken') || '';
+        let currentUser = JSON.parse(localStorage.getItem('currentUser')) || null;
+
+        document.addEventListener('DOMContentLoaded', function () {
+            if (currentUser) {
+                checkUserBlockedStatus();
+            }
+
+            selfBlockBtn.addEventListener('click', blockSelfAccount);
+        });
+
+        async function blockSelfAccount() {
+            if (!confirm('Вы уверены, что хотите заблокировать свой аккаунт? Это действие нельзя отменить самостоятельно.')) {
+                return;
+            }
+
+            selfBlockBtn.disabled = true;
+            selfBlockBtn.textContent = 'Блокировка...';
+
+            try {
+                const response = await fetch('/auth/user/self/block', {
+                    method: 'PATCH',
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showMessage(profileMessage, 'success', 'Аккаунт успешно заблокирован. Вы будете перенаправлены на страницу входа.');
+
+                    setTimeout(() => {
+                        logoutUser();
+                    }, 2000);
+                } else {
+                    showMessage(profileMessage, 'error', data.message || 'Ошибка при блокировке аккаунта');
+                    selfBlockBtn.disabled = false;
+                    selfBlockBtn.textContent = 'Заблокировать мой аккаунт';
+                }
+            } catch (error) {
+                console.error('Ошибка:', error);
+                showMessage(profileMessage, 'error', 'Ошибка сети');
+                selfBlockBtn.disabled = false;
+                selfBlockBtn.textContent = 'Заблокировать мой аккаунт';
+            }
+        }
+
+        closeBlockedMessage.addEventListener('click', function () {
+            blockedOverlay.style.display = 'none';
+            logoutUser();
+        });
+
+        async function checkUserBlockedStatus() {
+            try {
+                const response = await fetch(`/auth/user/${currentUser.id}`, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+
+                if (response.ok) {
+                    const user = await response.json();
+
+                    if (user && user.StateUser) {
+                        showBlockedMessage();
+                        return;
+                    }
+
+                    updateUIForLoggedInUser();
+                } else {
+                    updateUIForLoggedInUser();
+                }
+            } catch (error) {
+                updateUIForLoggedInUser();
+            }
+        }
+
+        function showBlockedMessage() {
+            blockedOverlay.style.display = 'flex';
+            document.querySelector('.container').style.display = 'none';
+        }
+
+        function logoutUser() {
+            localStorage.removeItem('authToken');
+            localStorage.removeItem('currentUser');
+            authToken = '';
+            currentUser = null;
+            userInfo.style.display = 'none';
+            blockedOverlay.style.display = 'none';
+
+            document.querySelector('.container').style.display = 'block';
+
+            document.querySelectorAll('.tab.user-only').forEach(tab => {
+                tab.style.display = 'block';
+            });
+
+            document.querySelector('.tab[data-tab="profile"]').style.display = 'none';
+
+            const adminTabs = document.querySelectorAll('.admin-only');
+            adminTabs.forEach(tab => tab.style.display = 'none');
+
+            selfBlockSection.style.display = 'none';
+
+            document.querySelector('.tab[data-tab="login"]').click();
+
+            clearAllMessages();
+        }
+
+        function updateUIForLoggedInUser() {
+            userEmail.textContent = `Пользователь: ${currentUser.email || 'Неизвестно'}`;
+            userRole.textContent = `Роль: ${currentUser.roles}`;
+            userInfo.style.display = 'flex';
+
+            document.querySelectorAll('.tab.user-only').forEach(tab => {
+                tab.style.display = 'none';
+            });
+
+            document.querySelector('.tab[data-tab="profile"]').style.display = 'block';
+
+            const adminTabs = document.querySelectorAll('.admin-only');
+            if (currentUser.roles === 'admin') {
+                adminTabs.forEach(tab => tab.style.display = 'block');
+                selfBlockSection.style.display = 'none';
+            } else {
+                adminTabs.forEach(tab => tab.style.display = 'none');
+                selfBlockSection.style.display = 'block';
+
+                const activeTab = document.querySelector('.tab.active');
+                if (activeTab && activeTab.classList.contains('admin-only')) {
+                    document.querySelector('.tab[data-tab="profile"]').click();
+                }
+            }
+
+            document.querySelector('.tab[data-tab="profile"]').click();
+            loadUserProfile();
+        }
+
+        logoutBtn.addEventListener('click', logoutUser);
+
+        function clearAllMessages() {
+            const messages = document.querySelectorAll('.message');
+            messages.forEach(msg => {
+                msg.textContent = '';
+                msg.className = 'message';
+            });
+        }
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabName = tab.getAttribute('data-tab');
+
+                tabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+
+                forms.forEach(form => {
+                    form.classList.remove('active');
+                    if (form.id === `${tabName}-form` || form.id === `${tabName}-section`) {
+                        form.classList.add('active');
+                    }
+                });
+
+                if (tabName === 'profile') {
+                    loadUserProfile();
+                }
+            });
+        });
+
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+
+            try {
+                const response = await fetch('/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    authToken = data.token;
+                    localStorage.setItem('authToken', authToken);
+
+                    const tokenPayload = JSON.parse(atob(authToken.split('.')[1]));
+                    currentUser = {
+                        id: tokenPayload.id,
+                        roles: tokenPayload.roles,
+                        email: email
+                    };
+                    localStorage.setItem('currentUser', JSON.stringify(currentUser));
+
+                    await checkUserBlockedStatus();
+
+                    loginForm.reset();
+                } else {
+                    if (data.message && data.message.includes('заблокирован')) {
+                        showMessage(loginMessage, 'error', data.message);
+                        showBlockedMessage();
+                    } else {
+                        showMessage(loginMessage, 'error', data.message || 'Ошибка входа');
+                    }
+                }
+            } catch (error) {
+                showMessage(loginMessage, 'error', 'Ошибка соединения с сервером');
+            }
+        });
+
+        registerForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const email = document.getElementById('register-email').value;
+            const password = document.getElementById('register-password').value;
+
+            try {
+                const response = await fetch('/auth/signup', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showMessage(registerMessage, 'success', 'Регистрация выполнена успешно!');
+                    registerForm.reset();
+
+                    document.querySelector('.tab[data-tab="login"]').click();
+                } else {
+                    showMessage(registerMessage, 'error', data.message || 'Ошибка регистрации');
+                }
+            } catch (error) {
+                showMessage(registerMessage, 'error', 'Ошибка соединения с сервером');
+            }
+        });
+
+        getUsersBtn.addEventListener('click', async () => {
+            if (!authToken) {
+                showMessage(usersMessage, 'error', 'Для просмотра списка пользователей необходимо войти в систему');
+                return;
+            }
+
+            if (currentUser.roles !== 'admin') {
+                showMessage(usersMessage, 'error', 'У вас недостаточно прав для просмотра списка пользователей');
+                return;
+            }
+
+            try {
+                const response = await fetch('/auth/users', {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    displayUsers(data);
+                    showMessage(usersMessage, 'success', 'Список пользователей загружен');
+                } else {
+                    showMessage(usersMessage, 'error', data.message || 'Ошибка загрузки пользователей');
+                    usersList.innerHTML = '';
+                }
+            } catch (error) {
+                showMessage(usersMessage, 'error', 'Ошибка соединения с сервером');
+                usersList.innerHTML = '';
+            }
+        });
+
+        searchUserBtn.addEventListener('click', async () => {
+            const userId = document.getElementById('user-id').value;
+
+            if (!userId) {
+                showMessage(searchMessage, 'error', 'Введите ID пользователя');
+                return;
+            }
+
+            if (!authToken) {
+                showMessage(searchMessage, 'error', 'Для поиска пользователей необходимо войти в систему');
+                return;
+            }
+
+            if (currentUser.roles !== 'admin') {
+                showMessage(searchMessage, 'error', 'У вас недостаточно прав для поиска пользователей');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/auth/user/${userId}`, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    displayUserDetails(data);
+                    showMessage(searchMessage, 'success', 'Пользователь найден');
+                } else {
+                    showMessage(searchMessage, 'error', data.message || 'Ошибка поиска пользователя');
+                    userDetails.innerHTML = '';
+                    userDetails.classList.remove('active');
+                }
+            } catch (error) {
+                showMessage(searchMessage, 'error', 'Ошибка соединения с сервером');
+                userDetails.innerHTML = '';
+                userDetails.classList.remove('active');
+            }
+        });
+
+        async function loadUserProfile() {
+            if (!currentUser) {
+                profileCard.innerHTML = '<p>Для просмотра профиля необходимо войти в систему.</p>';
+                return;
+            }
+
+            try {
+                const response = await fetch(`/auth/user/${currentUser.id}`, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    displayUserProfile(data);
+                } else {
+                    displayUserProfileFromCurrentUser();
+                }
+            } catch (error) {
+                displayUserProfileFromCurrentUser();
+            }
+        }
+
+        function displayUserProfile(user) {
+            profileCard.innerHTML = `
+                <h3>Информация о профиле</h3>
+                <div class="detail-item">
+                    <span class="detail-label">ID:</span> ${user.UserID}
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Email:</span> ${user.Email}
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Роль:</span> ${user.Role}
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Статус:</span> ${user.StateUser ? 'Заблокирован' : 'Активен'}
+                </div>
+            `;
+        }
+
+        function displayUserProfileFromCurrentUser() {
+            profileCard.innerHTML = `
+                <h3>Информация о профиле</h3>
+                <div class="detail-item">
+                    <span class="detail-label">ID:</span> ${currentUser.id}
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Email:</span> ${currentUser.email}
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Роль:</span> ${currentUser.roles}
+                </div>
+            `;
+        }
+
+        function displayUsers(users) {
+            if (!users || users.length === 0) {
+                usersList.innerHTML = '<p>Пользователи не найдены</p>';
+                return;
+            }
+
+            usersList.innerHTML = users.map(user => `
+                <div class="user-item">
+                    <div>
+                        <strong>ID:</strong> ${user.UserID}<br>
+                        <strong>Email:</strong> ${user.Email}<br>
+                        <strong>Роль:</strong> ${user.Role}<br>
+                        <strong>Статус:</strong> ${user.StateUser ? 'Заблокирован' : 'Активен'}
+                    </div>
+                    <div class="user-actions">
+                        ${currentUser && currentUser.roles === 'admin' && user.UserID !== currentUser.id ?
+                    `<button class="danger" onclick="toggleBlockUser(${user.UserID}, ${user.StateUser})">${user.StateUser ? 'Разблокировать' : 'Заблокировать'}</button>` :
+                    ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function displayUserDetails(user) {
+            userDetails.innerHTML = `
+                <h3>Детальная информация о пользователе</h3>
+                <div class="detail-item">
+                    <span class="detail-label">ID:</span> ${user.UserID}
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Email:</span> ${user.Email}
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Роль:</span> ${user.Role}
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Статус:</span> ${user.StateUser ? 'Заблокирован' : 'Активен'}
+                </div>
+                ${currentUser && currentUser.roles === 'admin' && user.UserID !== currentUser.id ?
+                    `<button class="danger" onclick="toggleBlockUser(${user.UserID}, ${user.StateUser})">${user.StateUser ? 'Разблокировать' : 'Заблокировать'}</button>` :
+                    ''}
+            `;
+            userDetails.classList.add('active');
+        }
+
+        async function toggleBlockUser(userId, isCurrentlyBlocked) {
+            if (!authToken) {
+                alert('Для выполнения этого действия необходимо войти в систему');
+                return;
+            }
+
+            const action = isCurrentlyBlocked ? 'разблокировать' : 'заблокировать';
+            const message = `Вы уверены, что хотите ${action} пользователя с ID ${userId}?`;
+
+            if (!confirm(message)) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/auth/user/${userId}/toggle-block`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showMessage(usersMessage, 'success', data.message);
+                    getUsersBtn.click();
+                } else {
+                    showMessage(usersMessage, 'error', data.message || 'Ошибка при изменении статуса пользователя');
+                }
+            } catch (error) {
+                showMessage(usersMessage, 'error', 'Ошибка соединения с сервером');
+            }
+        }
+
+        function showMessage(element, type, text) {
+            element.textContent = text;
+            element.className = `message ${type}`;
+        }
+    </script>
+</body>
+
+</html>
